@@ -165,6 +165,46 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
 textarea[readonly]{background:#f8fafc;color:#334155}
 textarea.tall{min-height:165px}
 
+.time-bar{
+  position:sticky;top:var(--sticky-top, 108px);z-index:35;
+  display:flex;align-items:center;gap:8px;flex-wrap:nowrap;
+  background:var(--soft);border:1px solid #fed7aa;border-radius:12px;padding:8px 10px;margin-bottom:12px;
+  box-shadow:0 4px 10px rgba(234,88,12,0.08);
+}
+.time-wrap{position:relative;display:inline-flex;align-items:center;width:124px}
+.time-wrap input{
+  padding:6px 34px 6px 11px;min-height:38px;cursor:pointer;background:#fff;
+  font-size:15px;font-weight:400;border-radius:10px;
+}
+.time-clock-btn{
+  position:absolute;right:3px;top:50%;transform:translateY(-50%);
+  width:30px;height:30px;border:none;background:transparent;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;color:#64748b;padding:0;
+}
+.time-clock-btn:hover{background:#f1f5f9;color:#1e293b}
+.time-popover{
+  position:absolute;left:0;top:calc(100% + 4px);z-index:120;
+  background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;
+  box-shadow:0 8px 20px rgba(15,23,42,0.14);
+  display:grid;grid-template-columns:1fr 1fr;width:136px;overflow:hidden;
+}
+.time-col{
+  max-height:216px;overflow-y:auto;padding:4px;-webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent;
+}
+.time-col::-webkit-scrollbar{width:5px}
+.time-col::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
+.time-col:first-child{border-right:1px solid #e2e8f0}
+.time-col-head{
+  position:sticky;top:0;background:#ffffff;color:#64748b;font-size:12px;
+  font-weight:500;text-align:center;padding:4px 0 5px;border-bottom:1px solid #f1f5f9;margin-bottom:2px;
+}
+.time-opt{
+  width:100%;border:none;background:transparent;border-radius:6px;
+  padding:6px 0;font-size:14px;font-weight:400;color:#1e293b;text-align:center;display:block;
+}
+.time-opt:hover{background:#f1f5f9}
+.time-opt.active{background:#e0f2fe;color:#0369a1;font-weight:500}
 .metric{margin-top:10px}
 .sub-panel{background:var(--soft);padding:11px;border-radius:10px;border:1px dashed #fdba74;margin-top:8px}
 .head4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;font-size:12px;color:var(--muted);margin:0 0 4px}
@@ -177,12 +217,12 @@ textarea.tall{min-height:165px}
 .btn.info{background:#0284c7;border-color:#0284c7;color:white}
 .btn.danger{color:var(--danger);border-color:#fecaca;background:#fef2f2}
 .status{font-size:13px;margin-top:8px;color:var(--ok);font-weight:700}
+.status.err{color:var(--danger)}
 .status:empty{margin:0}
 .report-status{text-align:center;margin:10px 0 0}
 .hidden{display:none!important}
 .report{min-height:460px;font-family:inherit;line-height:1.5}
 .report-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-.btn-reset-span{grid-column:1/-1}
 
 @media(max-width:640px){
  .app{padding:6px 8px 70px}
@@ -280,10 +320,24 @@ textarea.tall{min-height:165px}
     </div>
   </section>
 
-  <!-- TAB 4: TRONG CA (TỰ COPY PASTE) -->
+  <!-- TAB 4: TRONG CA (TỰ COPY PASTE + ĐỒNG HỒ 24H + TỰ ĐỘNG ĐẨY SHEET) -->
   <section data-page="during" class="hidden">
     <div class="card">
       <h2 class="card-title">Nội dung trong ca</h2>
+
+      <div class="time-bar">
+        <div class="time-wrap">
+          <input id="pickTime" type="text" readonly placeholder="HHhMM" autocomplete="off">
+          <button type="button" class="time-clock-btn" id="btnTimePicker" aria-label="Chọn giờ 24h" title="Chọn giờ 24h">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+          </button>
+          <div id="timePopover" class="time-popover hidden">
+            <div class="time-col" id="timeHourCol"><div class="time-col-head">Giờ</div></div>
+            <div class="time-col" id="timeMinCol"><div class="time-col-head">Phút</div></div>
+          </div>
+        </div>
+        <button class="btn sm primary" type="button" id="btnInsertTime">Chèn giờ</button>
+      </div>
       <div class="metric" style="margin-top:0">
         <label class="field">1. Thao tác</label>
         <textarea id="duringOpsText" class="tall" data-bullet placeholder="- Không có thao tác."></textarea>
@@ -336,7 +390,6 @@ textarea.tall{min-height:165px}
         <button class="btn success" type="button" id="copyGroupReport">BC đầu ca</button>
         <button class="btn info" type="button" id="copyDuringReport">BC cuối ca</button>
         <button class="btn primary" type="button" id="copyMailReport">BC Mail</button>
-        <button class="btn danger btn-reset-span" type="button" id="btnReset">Bắt đầu ca mới</button>
       </div>
     </div>
   </section>
@@ -345,6 +398,7 @@ textarea.tall{min-height:165px}
 <script>
 (() => {
 const app = document.getElementById('app');
+const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzj6NiPgXEQxc51BUu4AMZd2_AOO0pPFCnW23G3287l7wWDq12C7ciKPzru-DSYRG0-/exec";
 
 const roster = {
   A:["Nguyễn Thành Trung","Đào Ngọc Văn"],
@@ -683,6 +737,261 @@ function syncRoster(force=false){
 }
 
 $("#kip").addEventListener("change", () => syncRoster(true));
+
+/* ====== ĐỒNG HỒ 24H (1 Ô DROP GIỜ + PHÚT) & CHÈN ĐÚNG CON TRỎ ====== */
+const timePopover = $("#timePopover");
+const timeHourCol = $("#timeHourCol");
+const timeMinCol = $("#timeMinCol");
+let pickedHour = "00";
+let pickedMin = "00";
+let lastDuringTa = $("#duringOpsText");
+
+["#duringOpsText", "#duringJobText", "#duringDefectText"].forEach(sel => {
+  const el = $(sel);
+  ["focus", "click", "keyup", "select"].forEach(ev => {
+    el.addEventListener(ev, () => { lastDuringTa = el; });
+  });
+});
+
+function syncPickTimeInput(){
+  $("#pickTime").value = `${pickedHour}h${pickedMin}`;
+}
+
+function setNowToTimePicker(){
+  const d = new Date();
+  pickedHour = String(d.getHours()).padStart(2, "0");
+  pickedMin = String(d.getMinutes()).padStart(2, "0");
+  syncPickTimeInput();
+  renderTimePopoverActive(false);
+}
+
+function renderTimePopoverActive(scrollInto = false){
+  $$(".time-opt", timeHourCol).forEach(b => {
+    const on = b.dataset.v === pickedHour;
+    b.classList.toggle("active", on);
+    if(on && scrollInto) b.scrollIntoView({ block: "center" });
+  });
+  $$(".time-opt", timeMinCol).forEach(b => {
+    const on = b.dataset.v === pickedMin;
+    b.classList.toggle("active", on);
+    if(on && scrollInto) b.scrollIntoView({ block: "center" });
+  });
+}
+
+for(let h = 0; h < 24; h++){
+  const v = String(h).padStart(2, "0");
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "time-opt";
+  b.dataset.v = v;
+  b.textContent = v;
+  b.addEventListener("mousedown", e => e.preventDefault());
+  b.addEventListener("click", () => {
+    pickedHour = v;
+    syncPickTimeInput();
+    renderTimePopoverActive(false);
+  });
+  timeHourCol.appendChild(b);
+}
+for(let m = 0; m < 60; m++){
+  const v = String(m).padStart(2, "0");
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "time-opt";
+  b.dataset.v = v;
+  b.textContent = v;
+  b.addEventListener("mousedown", e => e.preventDefault());
+  b.addEventListener("click", () => {
+    pickedMin = v;
+    syncPickTimeInput();
+    renderTimePopoverActive(false);
+    timePopover.classList.add("hidden");
+  });
+  timeMinCol.appendChild(b);
+}
+
+function toggleTimePopover(e){
+  e.stopPropagation();
+  const willOpen = timePopover.classList.contains("hidden");
+  timePopover.classList.toggle("hidden", !willOpen);
+  if(willOpen) renderTimePopoverActive(true);
+}
+
+["#pickTime", "#btnTimePicker", "#btnInsertTime"].forEach(sel => {
+  $(sel).addEventListener("mousedown", e => e.preventDefault());
+});
+$("#pickTime").addEventListener("click", toggleTimePopover);
+$("#btnTimePicker").addEventListener("click", toggleTimePopover);
+
+document.addEventListener("click", (e) => {
+  if(!timePopover.classList.contains("hidden") && !e.target.closest(".time-wrap")){
+    timePopover.classList.add("hidden");
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if(e.key === "Escape") timePopover.classList.add("hidden");
+});
+
+function insertTimeAtCursor(){
+  const tx = lastDuringTa || $("#duringOpsText");
+  const tag = `${pickedHour}h${pickedMin} `;
+  const start = typeof tx.selectionStart === "number" ? tx.selectionStart : tx.value.length;
+  const end = typeof tx.selectionEnd === "number" ? tx.selectionEnd : tx.value.length;
+  const before = tx.value.substring(0, start);
+  const after = tx.value.substring(end);
+  const needSpaceBefore = before.length > 0 && !/[\s\n-]$/.test(before);
+  const insertText = (needSpaceBefore ? " " : "") + tag;
+  tx.value = before + insertText + after;
+  const newPos = start + insertText.length;
+  tx.focus();
+  tx.selectionStart = tx.selectionEnd = newPos;
+}
+
+$("#btnInsertTime").addEventListener("click", insertTimeAtCursor);
+setNowToTimePicker();
+
+/* ====== ĐỌC GIỜ TỪ NỘI DUNG DÁN & ĐẨY SANG GOOGLE SHEETS (KHÔNG PIN) ====== */
+function addDaysISO(iso, days){
+  const parts = String(iso || "").split("-").map(Number);
+  if(parts.length !== 3) return iso;
+  const d = new Date(parts[0], parts[1] - 1, parts[2] + days);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function extractTimeInfo(line){
+  const clean = String(line || "").replace(/^[-•*\s]+/, "").trim();
+  const m = clean.match(/\b(\d{1,2})\s*(?:[hHgG:]|giờ)\s*(\d{1,2})?\b/);
+  if(!m) return null;
+  const hh = Number(m[1]);
+  const mm = m[2] !== undefined ? Number(m[2]) : 0;
+  if(hh < 0 || hh > 23 || mm < 0 || mm > 59) return null;
+  const tag = `${String(hh).padStart(2, "0")}h${String(mm).padStart(2, "0")}`;
+  let body = clean
+    .replace(/^\s*\d{1,2}\s*(?:[hHgG:]|giờ)\s*\d{0,2}\s*[-–:.]?\s*/i, "")
+    .replace(new RegExp(`\\b${m[1]}\\s*(?:[hHgG:]|giờ)\\s*${m[2] !== undefined ? m[2] : ""}\\b`, "i"), "")
+    .replace(/^[\s,.;:-]+|[\s,.;:-]+$/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  if(body) body = body.charAt(0).toUpperCase() + body.slice(1);
+  return { hh, mm, tag, body };
+}
+
+function collectSheetItems(){
+  const workDate = $("#workDate").value || todayISO();
+  const caIndex = getShiftIndex();
+  const groups = [
+    { group: "ops", label: "Thao tác", raw: $("#duringOpsText").value, excl: ["không có thao tác.", "không có thao tác"] },
+    { group: "job", label: "Công tác", raw: $("#duringJobText").value, excl: ["không có công tác.", "không có công tác"] },
+    { group: "defect", label: "Khiếm khuyết trong ca", raw: $("#duringDefectText").value, excl: ["không có khiếm khuyết trong ca.", "không có.", "không có"] }
+  ];
+  const items = [];
+  groups.forEach(g => {
+    const exclSet = new Set(g.excl);
+    const lines = String(g.raw || "")
+      .split(/\n+/)
+      .map(x => x.replace(/^[-•*\s]+/, "").trim())
+      .filter(x => x && !exclSet.has(x.toLowerCase()));
+    lines.forEach(line => {
+      const info = extractTimeInfo(line);
+      let itemDate = workDate;
+      let gio = "";
+      let content = line.charAt(0).toUpperCase() + line.slice(1);
+      if(info){
+        gio = info.tag;
+        content = info.body || line;
+        if(caIndex === 2 && info.hh < 12){
+          itemDate = addDaysISO(workDate, 1);
+        }
+      }
+      items.push({
+        group: g.group,
+        type: g.label,
+        ngay: itemDate,
+        gio,
+        text: content
+      });
+    });
+  });
+  return items;
+}
+
+let autoPushBusy = false;
+let lastPushedSig = "";
+const firedCheckpoints = new Set();
+
+function getShiftEndDate(){
+  const iso = $("#workDate").value || todayISO();
+  const parts = String(iso).split("-").map(Number);
+  if(parts.length !== 3) return null;
+  const [y, m, d] = parts;
+  const idx = getShiftIndex();
+  // Ca Sáng: kết thúc 15:00 | Ca Chiều: kết thúc 23:00 | Ca Khuya: kết thúc 07:00 ngày hôm sau
+  if(idx === 0) return new Date(y, m - 1, d, 15, 0, 0, 0);
+  if(idx === 1) return new Date(y, m - 1, d, 23, 0, 0, 0);
+  return new Date(y, m - 1, d + 1, 7, 0, 0, 0);
+}
+
+async function autoPushToSheet(){
+  if(autoPushBusy) return;
+  const items = collectSheetItems();
+  if(!items.length) return;
+
+  const [shiftName] = $("#shift").value.split("|");
+  const payload = {
+    ngayCa: $("#workDate").value || todayISO(),
+    caIndex: getShiftIndex(),
+    caLabel: "Ca " + shiftName,
+    kip: $("#kip").value,
+    staff: $("#staff").value.trim(),
+    items
+  };
+  const sig = JSON.stringify(payload);
+  if(sig === lastPushedSig) return;
+
+  autoPushBusy = true;
+  try{
+    const res = await fetch(WEBAPP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "apiSyncSimple", payload })
+    });
+    const j = await res.json();
+    if(j && j.ok) lastPushedSig = sig;
+  }catch(e){}
+  autoPushBusy = false;
+}
+
+function checkAutoPushSchedule(){
+  const endDt = getShiftEndDate();
+  if(!endDt) return;
+  const nowMs = Date.now();
+  const endMs = endDt.getTime();
+  // Bỏ qua nếu đã qua cuối ca quá 2 tiếng hoặc chưa vào ca
+  if(nowMs > endMs + 2 * 3600000 || nowMs < endMs - 8 * 3600000) return;
+
+  const shiftKey = `${$("#workDate").value}|${getShiftIndex()}`;
+  const checkpoints = [
+    { id: "4h", at: endMs - 4 * 3600000 },
+    { id: "2h", at: endMs - 2 * 3600000 },
+    { id: "0h", at: endMs }
+  ];
+
+  let shouldPush = false;
+  checkpoints.forEach(cp => {
+    const k = `${shiftKey}|${cp.id}`;
+    if(nowMs >= cp.at && !firedCheckpoints.has(k)){
+      firedCheckpoints.add(k);
+      shouldPush = true;
+    }
+  });
+
+  if(shouldPush) autoPushToSheet();
+}
+
+setInterval(checkAutoPushSchedule, 30000);
+document.addEventListener("visibilitychange", () => {
+  if(!document.hidden) checkAutoPushSchedule();
+});
 
 /* ====== SẮP XẾP THỨ TỰ GIỜ HHhMM ====== */
 function lineSortMinutes(line){
@@ -1052,6 +1361,7 @@ $("#copyDuringReport").addEventListener("click", async () => {
   $("#reportTitle").textContent = "BC cuối ca";
   $("#reportText").value = content;
   await copyText(content, "Đã sao chép BC cuối ca.");
+  autoPushToSheet();
 });
 
 $("#copyMailReport").addEventListener("click", async () => {
@@ -1088,6 +1398,9 @@ function resetAll(askConfirm = true){
   $("#duringDefectText").value = "";
 
   $("#status").textContent = "";
+  lastPushedSig = "";
+  firedCheckpoints.clear();
+  setNowToTimePicker();
   $("#reportTitle").textContent = "BC Mail";
   $("#reportText").value = buildMailReport();
 
@@ -1123,8 +1436,17 @@ function loadDefects(){
   $(sel).addEventListener("change", saveDefects);
 });
 
-$("#btnReset").addEventListener("click", () => resetAll(true));
 $("#btnNewShiftTop").addEventListener("click", () => resetAll(true));
+
+function updateStickyTop(){
+  const topbar = document.querySelector(".topbar");
+  const tabs = document.querySelector(".tabs");
+  if(topbar && tabs){
+    const h = Math.ceil(topbar.offsetHeight + tabs.offsetHeight + 4);
+    document.documentElement.style.setProperty("--sticky-top", h + "px");
+  }
+}
+window.addEventListener("resize", updateStickyTop);
 
 function switchTab(targetTab){
   $$(".tab").forEach(x => x.classList.toggle("active", x.dataset.tab === targetTab));
@@ -1133,6 +1455,7 @@ function switchTab(targetTab){
     $("#reportTitle").textContent = "BC Mail";
     $("#reportText").value = buildMailReport();
   }
+  updateStickyTop();
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
@@ -1144,6 +1467,7 @@ try{
   ["qt_shift_pin", "qt_shift_lists", "qt_shift_report_v20"].forEach(k => localStorage.removeItem(k));
 }catch(e){}
 
+updateStickyTop();
 loadDefects();
 resetAll(false);
 })();
