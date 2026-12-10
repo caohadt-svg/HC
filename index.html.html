@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Báo cáo ca">
+<meta name="theme-color" content="#ea580c">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<title>Báo cáo trực ca Tuần hoàn - Clo</title>
+<style>
+:root{
+  --orange-header: linear-gradient(135deg, #ea580c, #f59e0b);
+  --orange-brand: #ea580c;
+  --bg: #fffbf5;
+  --card: #ffffff;
+  --text: #1e293b;
+  --muted: #64748b;
+  --line: #cbd5e1;
+  --ok: #15803d;
+  --danger: #b91c1c;
+  --soft: #fff7ed;
+}
+*{box-sizing:border-box}
+html{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+body{margin:0}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+
+.topbar{
+  height:44px;
+  background:var(--orange-header);
+  color:#ffffff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:15px;
+  font-weight:800;
+  letter-spacing:0.02em;
+  position:sticky;
+  top:0;
+  z-index:50;
+  box-shadow:0 2px 5px rgba(234,88,12,0.25);
+}
+
+.app{max-width:980px;margin:0 auto;padding:6px 10px 80px}
+
+.tabs{
+  display:flex;
+  gap:6px;
+  overflow-x:auto;
+  padding:8px 0;
+  position:sticky;
+  top:44px;
+  background:rgba(255,251,245,0.92);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  z-index:40;
+  border-bottom:1px solid #fed7aa;
+  margin-bottom:12px;
+  -webkit-overflow-scrolling:touch;
+}
+.tab{
+  white-space:nowrap;
+  border:1.5px solid var(--line);
+  background:white;
+  border-radius:10px;
+  padding:8px 14px;
+  font-weight:700;
+  color:#475569;
+  min-height:40px;
+  font-size:14px;
+  flex-shrink:0;
+  transition:all .15s ease;
+}
+.tab.active{
+  background:var(--orange-brand);
+  border-color:var(--orange-brand);
+  color:#ffffff;
+  box-shadow:0 2px 6px rgba(234,88,12,0.3);
+}
+
+.card{
+  background:var(--card);
+  border:1px solid #fed7aa;
+  border-radius:15px;
+  padding:15px;
+  margin-bottom:14px;
+  box-shadow:0 2px 6px rgba(234,88,12,0.05);
+}
+.card-title{font-size:16px;font-weight:800;margin:0 0 12px;color:#1e293b}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.card-head .card-title{margin:0}
+.section-label{font-size:12.5px;color:var(--muted);font-weight:700;margin:14px 0 8px;text-transform:uppercase;letter-spacing:.03em}
+
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.cwp-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.amp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+.amp-item label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:4px;text-align:center}
+.amp-item input{text-align:center}
+
+.choice-cwp{
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  border:1.5px solid var(--line);background:white;border-radius:10px;
+  padding:7px 2px;min-height:42px;font-weight:700;font-size:13px;
+  color:#334155;transition:all .15s ease;min-width:0;cursor:pointer;
+}
+.choice-cwp input[type="checkbox"]{
+  width:16px;height:16px;margin:0;flex-shrink:0;
+  -webkit-appearance:checkbox!important;appearance:checkbox!important;cursor:pointer;
+}
+.choice-cwp.is-checked{background:#e0f2fe!important;border-color:#0284c7!important;color:#0369a1!important}
+
+.checks{display:flex;flex-wrap:wrap;gap:6px}
+.choice{
+  display:flex;align-items:center;gap:7px;
+  border:1.5px solid var(--line);background:white;border-radius:10px;
+  padding:7px 11px;min-height:42px;font-weight:700;color:#334155;
+  transition:all .15s ease;cursor:pointer;
+}
+.choice input[type="checkbox"]{
+  width:18px;height:18px;margin:0;flex-shrink:0;
+  -webkit-appearance:checkbox!important;appearance:checkbox!important;cursor:pointer;
+}
+.choice.is-checked{background:#e0f2fe!important;border-color:#0284c7!important;color:#0369a1!important}
+
+label.field{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:600}
+
+select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 10px center;
+  padding-right:32px;
+}
+input:not([type="checkbox"]), select, textarea{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  -webkit-appearance:none;
+  appearance:none;
+  border:1.5px solid var(--line);
+  background:#fff;
+  border-radius:10px;
+  color:var(--text);
+  min-height:44px;
+  padding:9px 10px;
+  font-size:16px;
+  outline:none;
+}
+input[type="date"]{
+  display:block;
+  -webkit-min-logical-width:calc(100% - 20px);
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--orange-brand);
+  box-shadow:0 0 0 3px rgba(234,88,12,0.15);
+}
+textarea{min-height:110px;resize:vertical;line-height:1.45}
+textarea[readonly]{background:#f8fafc;color:#334155}
+textarea.tall{min-height:165px}
+
+.metric{margin-top:10px}
+.sub-panel{background:var(--soft);padding:11px;border-radius:10px;border:1px dashed #fdba74;margin-top:8px}
+.head4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;font-size:12px;color:var(--muted);margin:0 0 4px}
+.num4 input{text-align:center;padding-left:1px;padding-right:1px;font-size:15px!important}
+
+.btn{border:1px solid var(--line);background:white;border-radius:10px;min-height:44px;padding:8px 12px;font-weight:700;color:#334155;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:13px}
+.btn.primary{background:var(--orange-brand);border-color:var(--orange-brand);color:white}
+.btn.success{background:var(--ok);border-color:var(--ok);color:white}
+.btn.info{background:#0284c7;border-color:#0284c7;color:white}
+.btn.danger{color:var(--danger);border-color:#fecaca;background:#fef2f2}
+.status{font-size:13px;margin-top:8px;color:var(--ok);font-weight:700}
+.status:empty{margin:0}
+.report-status{text-align:center;margin:10px 0 0}
+.hidden{display:none!important}
+.report{min-height:460px;font-family:inherit;line-height:1.5}
+.report-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.btn-reset-span{grid-column:1/-1}
+
+@media(max-width:640px){
+ .app{padding:6px 8px 70px}
+ .grid2,.grid3{grid-template-columns:1fr}
+ .grid4{gap:4px}
+ .cwp-row{gap:4px}
+ .choice-cwp{font-size:12px;padding:7px 1px}
+ .num4 input{font-size:15px!important;padding:8px 1px}
+ .card{padding:12px}
+ .btn{font-size:13.5px;padding:8px 6px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">Báo cáo trực ca Tuần hoàn – Clo</header>
+
+<main class="app" id="app">
+  <div class="tabs">
+    <button class="tab active" type="button" data-tab="general">Nhận ca</button>
+    <button class="tab" type="button" data-tab="prev">Ca trước</button>
+    <button class="tab" type="button" data-tab="defect">Khiếm khuyết</button>
+    <button class="tab" type="button" data-tab="during">Trong ca</button>
+    <button class="tab" type="button" data-tab="handover">Giao ca</button>
+    <button class="tab" type="button" data-tab="report">Báo cáo</button>
+  </div>
+
+  <!-- TAB 1: NHẬN CA -->
+  <section data-page="general">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Thông tin ca trực</h2>
+        <button class="btn sm danger" type="button" id="btnNewShiftTop">Bắt đầu ca mới</button>
+      </div>
+      <div class="grid3">
+        <div><label class="field">Ngày trực</label><input id="workDate" type="date"></div>
+        <div><label class="field">Kíp trực</label>
+          <select id="kip">
+            <option value="A">Kíp A</option><option value="B" selected>Kíp B</option>
+            <option value="C">Kíp C</option><option value="D">Kíp D</option><option value="E">Kíp E</option>
+          </select>
+        </div>
+        <div><label class="field">Loại ca</label>
+          <select id="shift">
+            <option value="Sáng|07h00-15h00">Sáng · 07h00–15h00</option>
+            <option value="Chiều|15h00-23h00">Chiều · 15h00–23h00</option>
+            <option value="Khuya|23h00-07h00">Khuya · 23h00–07h00</option>
+          </select>
+        </div>
+      </div>
+      <div class="metric">
+        <label class="field">Nhân sự</label>
+        <input id="staff">
+      </div>
+    </div>
+
+    <div id="receiveMount"></div>
+  </section>
+
+  <!-- TAB 2: CA TRƯỚC (TỰ COPY PASTE) -->
+  <section data-page="prev" class="hidden">
+    <div class="card">
+      <h2 class="card-title">Thao tác / Công tác ca trước</h2>
+      <div class="metric" style="margin-top:0">
+        <label class="field">3.1. Thao tác ca trước</label>
+        <textarea id="prevOpsText" class="tall" data-bullet placeholder="- Không có thao tác."></textarea>
+      </div>
+      <div class="metric">
+        <label class="field">3.2. Công tác ca trước</label>
+        <textarea id="prevJobText" class="tall" data-bullet placeholder="- Không có công tác."></textarea>
+      </div>
+      <div class="metric">
+        <label class="field">3.3. Khiếm khuyết ca trước</label>
+        <textarea id="prevDefectText" class="tall" data-bullet placeholder="- Không có khiếm khuyết trong ca."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: TỒN TẠI / KHIẾM KHUYẾT (TỰ COPY PASTE) -->
+  <section data-page="defect" class="hidden">
+    <div class="card">
+      <h2 class="card-title">Tồn tại / Khiếm khuyết thiết bị</h2>
+      <div class="metric" style="margin-top:0">
+        <label class="field">Hệ thống bơm tuần hoàn</label>
+        <textarea id="defectCwpText" data-bullet placeholder="- Không có."></textarea>
+      </div>
+      <div class="metric">
+        <label class="field">Hệ thống Clo</label>
+        <textarea id="defectCloText" data-bullet placeholder="- Không có."></textarea>
+      </div>
+      <div class="metric">
+        <label class="field">Hệ thống nước hồi (bãi xỉ)</label>
+        <textarea id="defectReturnText" data-bullet placeholder="- Không có."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: TRONG CA (TỰ COPY PASTE) -->
+  <section data-page="during" class="hidden">
+    <div class="card">
+      <h2 class="card-title">Nội dung trong ca</h2>
+      <div class="metric" style="margin-top:0">
+        <label class="field">1. Thao tác</label>
+        <textarea id="duringOpsText" class="tall" data-bullet placeholder="- Không có thao tác."></textarea>
+      </div>
+      <div class="metric">
+        <label class="field">2. Công tác</label>
+        <textarea id="duringJobText" class="tall" data-bullet placeholder="- Không có công tác."></textarea>
+      </div>
+      <div class="metric">
+        <label class="field">3. Khiếm khuyết trong ca</label>
+        <textarea id="duringDefectText" class="tall" data-bullet placeholder="- Không có khiếm khuyết trong ca."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: GIAO CA -->
+  <section data-page="handover" class="hidden">
+    <div id="handoverMount"></div>
+
+    <div class="card">
+      <h2 class="card-title">Người giao / nhận ca</h2>
+      <div class="grid2">
+        <div>
+          <label class="field">Giao ca</label>
+          <input id="handoverPeople">
+        </div>
+        <div>
+          <label class="field">Nhận ca (chọn kíp)</label>
+          <select id="receivePeople">
+            <option value="">-- Chọn kíp nhận ca --</option>
+            <option value="Nguyễn Thành Trung, Đào Ngọc Văn (Kíp A)">Kíp A · Nguyễn Thành Trung, Đào Ngọc Văn</option>
+            <option value="Nguyễn Văn Tuấn, Cao Niên Hà (Kíp B)">Kíp B · Nguyễn Văn Tuấn, Cao Niên Hà</option>
+            <option value="Lê Hải Phong, Đinh Hoàng Giang (Kíp C)">Kíp C · Lê Hải Phong, Đinh Hoàng Giang</option>
+            <option value="Nguyễn Hữu Sỹ, Nguyễn Duy Cường (Kíp D)">Kíp D · Nguyễn Hữu Sỹ, Nguyễn Duy Cường</option>
+            <option value="Phạm Tiến Sỹ, Trịnh Dương Thọ (Kíp E)">Kíp E · Phạm Tiến Sỹ, Trịnh Dương Thọ</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: BÁO CÁO -->
+  <section data-page="report" class="hidden">
+    <div class="card">
+      <h2 class="card-title" style="margin:0 0 10px" id="reportTitle">Báo cáo hoàn chỉnh</h2>
+      <textarea id="reportText" class="report" readonly></textarea>
+
+      <div id="status" class="status report-status" aria-live="polite"></div>
+      <div class="report-actions">
+        <button class="btn success" type="button" id="copyGroupReport">BC đầu ca</button>
+        <button class="btn info" type="button" id="copyDuringReport">BC cuối ca</button>
+        <button class="btn primary" type="button" id="copyMailReport">BC Mail</button>
+        <button class="btn danger btn-reset-span" type="button" id="btnReset">Bắt đầu ca mới</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+const app = document.getElementById('app');
+
+const roster = {
+  A:["Nguyễn Thành Trung","Đào Ngọc Văn"],
+  B:["Nguyễn Văn Tuấn","Cao Niên Hà"],
+  C:["Lê Hải Phong","Đinh Hoàng Giang"],
+  D:["Nguyễn Hữu Sỹ","Nguyễn Duy Cường"],
+  E:["Phạm Tiến Sỹ","Trịnh Dương Thọ"]
+};
+const U = ["1A","1B","2A","2B"];
+const DEFECTS_KEY = "qt_standalone_defects_v1";
+const SHIFT_ORDER = ["Sáng|07h00-15h00","Chiều|15h00-23h00","Khuya|23h00-07h00"];
+
+const $ = (s, el=app) => el.querySelector(s);
+const $$ = (s, el=app) => [...el.querySelectorAll(s)];
+
+function phaseHTML(title){
+return `
+<div class="card phase">
+  <h2 class="card-title">${title}</h2>
+
+  <div class="metric">
+    <label class="field">Hệ thống bơm tuần hoàn</label>
+    <div class="cwp-row">${U.map(u=>`<label class="choice-cwp"><input type="checkbox" data-f="cwp" value="${u}">CWP ${u}</label>`).join("")}</div>
+    <div class="sub-panel hidden" data-cwp-amps>
+      <label class="field">Dòng điện làm việc của bơm tuần hoàn</label>
+      <div class="amp-grid">${U.map(u=>`<div class="amp-item hidden" data-amp-wrap="${u}"><label>CWP ${u}</label><input inputmode="decimal" data-decimal data-f="cwpAmp" data-unit="${u}"></div>`).join("")}</div>
+    </div>
+  </div>
+
+  <div class="metric">
+    <label class="field">Mức nước đầu kênh CWP 1A/1B/2A/2B</label>
+    <div class="head4">${U.map(u=>`<span>CWP ${u}</span>`).join("")}</div>
+    <div class="grid4 num4">${U.map(()=>`<input inputmode="decimal" data-decimal data-f="level">`).join("")}</div>
+  </div>
+
+  <div class="section-label">Lưới chắn rác</div>
+
+  <div class="metric">
+    <label class="field">Lưới quay</label>
+    <select data-f="screen"><option value="stop">Dừng</option><option value="run">Đang chạy</option></select>
+    <div class="sub-panel hidden" data-screen-units>
+      <label class="field">Đang hoạt động</label>
+      <div class="checks">${U.map(u=>`<label class="choice"><input type="checkbox" data-f="screenUnit" value="${u}">${u}</label>`).join("")}</div>
+    </div>
+  </div>
+
+  <div class="metric">
+    <label class="field">Bơm rửa lưới</label>
+    <select data-f="washState"><option value="stop">Dừng</option><option value="run">Đang hoạt động</option></select>
+    <div class="sub-panel hidden" data-wash-details>
+      <div class="grid2">
+        <div>
+          <label class="field">Bơm rửa lưới đang chạy</label>
+          <div class="checks">
+            <label class="choice"><input type="checkbox" data-f="washPump" value="A">Bơm A</label>
+            <label class="choice"><input type="checkbox" data-f="washPump" value="B">Bơm B</label>
+          </div>
+        </div>
+        <div>
+          <label class="field">Áp suất bơm rửa lưới (MPa)</label>
+          <input inputmode="decimal" data-decimal data-f="washPressure">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="metric">
+    <label class="field">Máy cào rác</label>
+    <select data-f="rake"><option>Dừng</option><option>Đang hoạt động</option></select>
+  </div>
+
+  <div class="section-label">Bơm tuần hoàn & CNRV</div>
+  <div class="metric">
+    <label class="field">Áp suất đầu đẩy bơm tuần hoàn 1A/1B/2A/2B (MPa)</label>
+    <div class="head4">${U.map(u=>`<span>CWP ${u}</span>`).join("")}</div>
+    <div class="grid4 num4">${U.map(()=>`<input inputmode="decimal" data-decimal data-f="dis">`).join("")}</div>
+  </div>
+  <div class="metric">
+    <label class="field">Áp suất dầu thủy lực van CNRV 1A/1B/2A/2B (MPa)</label>
+    <div class="head4">${U.map(u=>`<span>CNRV ${u}</span>`).join("")}</div>
+    <div class="grid4 num4">${U.map(()=>`<input inputmode="decimal" data-decimal data-f="hp">`).join("")}</div>
+  </div>
+  <div class="metric">
+    <label class="field">Nhiệt độ dầu thủy lực van CNRV 1A/1B/2A/2B (°C)</label>
+    <div class="head4">${U.map(u=>`<span>CNRV ${u}</span>`).join("")}</div>
+    <div class="grid4 num4">${U.map(()=>`<input inputmode="decimal" data-decimal data-f="temp">`).join("")}</div>
+  </div>
+  <div class="metric">
+    <label class="field">Mức dầu hệ thống thủy lực van CNRV 1A/1B/2A/2B (Lít)</label>
+    <div class="head4">${U.map(u=>`<span>CNRV ${u}</span>`).join("")}</div>
+    <div class="grid4 num4">${U.map(()=>`<input inputmode="decimal" data-decimal data-f="oil">`).join("")}</div>
+  </div>
+  <div class="metric">
+    <label class="field">Bơm dầu thủy lực van CNRV 1A/1B/2A/2B</label>
+    <div class="head4">${U.map(u=>`<span>CNRV ${u}</span>`).join("")}</div>
+    <div class="grid4">${U.map(()=>`<select data-f="oilPump"><option>A</option><option>B</option></select>`).join("")}</div>
+  </div>
+
+  <div class="section-label">Hệ thống nhà clo</div>
+  <div class="metric">
+    <label class="field">Hệ thống nhà clo</label>
+    <select data-f="chlorineState"><option value="run">Đang hoạt động</option><option value="stop" selected>Dừng</option></select>
+  </div>
+
+  <div class="sub-panel hidden" data-chlorine-active>
+    <div class="grid2">
+      <div><label class="field">Clo cấp nhánh</label><select data-f="chlorineSupply"><option value="">-- Chọn --</option><option>A</option><option>B</option></select></div>
+      <div><label class="field">Bộ định lượng</label><div class="checks">${["A","B","C","D"].map(x=>`<label class="choice"><input type="checkbox" data-f="meter" value="${x}">${x}</label>`).join("")}</div></div>
+      <div><label class="field">Xả xuống kênh</label><div class="checks">${U.map(x=>`<label class="choice"><input type="checkbox" data-f="channel" value="${x}">${x}</label>`).join("")}</div></div>
+      <div style="grid-column:1/-1"><label class="field">Bơm tăng áp nước biển</label><div class="checks">${["A","B","C","D","Không hoạt động"].map(x=>`<label class="choice"><input type="checkbox" data-f="booster" value="${x}">${x}</label>`).join("")}</div></div>
+      <div style="grid-column:1/-1">
+        <label class="field">Bộ lọc nước biển A/B</label>
+        <div class="checks">
+          <label class="choice"><input type="checkbox" data-f="seaFilter" value="A">A</label>
+          <label class="choice"><input type="checkbox" data-f="seaFilter" value="B">B</label>
+        </div>
+      </div>
+    </div>
+    <div class="metric">
+      <label class="field">Nồng độ châm clo 1A/1B/2A/2B (ppm)</label>
+      <div class="head4">${U.map(u=>`<span>${u}</span>`).join("")}</div>
+      <div class="grid4 num4">${U.map(()=>`<input inputmode="decimal" data-decimal data-f="ppm">`).join("")}</div>
+    </div>
+  </div>
+
+  <div class="metric">
+    <div class="grid2">
+      <div><label class="field">Tổng số bình Clo</label><input inputmode="numeric" data-f="totalCylinder" placeholder="Tổng số bình"></div>
+      <div><label class="field">Tổng số bình Clo khả dụng</label><input inputmode="numeric" data-f="remainingCylinder" placeholder="Số bình khả dụng"></div>
+    </div>
+  </div>
+
+  <div class="section-label">Hệ thống xử lý & Nước hồi</div>
+  <div class="grid2 metric">
+    <div>
+      <label class="field">Hệ thống trung hòa clo</label>
+      <select data-f="neutral"><option value="stop">Dừng</option><option value="run">Đang hoạt động</option></select>
+      <div class="sub-panel hidden" data-neutral-fan style="margin-top:6px">
+        <label class="field">Quạt hút trung hòa</label>
+        <div class="checks">
+          <label class="choice"><input type="checkbox" data-f="neutralFan" value="A">Quạt A</label>
+          <label class="choice"><input type="checkbox" data-f="neutralFan" value="B">Quạt B</label>
+        </div>
+      </div>
+    </div>
+    <div><label class="field">Khối lượng NaOH trong bể chứa (mm)</label><input inputmode="text" data-f="naoh" placeholder="Mức NaOH (mm)"></div>
+    <div>
+      <label class="field">Hệ thống bơm nước hồi</label>
+      <select data-f="returnPump"><option value="stop">Dừng</option><option value="run">Đang hoạt động</option></select>
+      <div class="sub-panel hidden" data-return-pumps style="margin-top:6px">
+        <label class="field">Bơm nước hồi đang chạy</label>
+        <div class="checks">
+          <label class="choice"><input type="checkbox" data-f="returnPumpUnit" value="A">Bơm A</label>
+          <label class="choice"><input type="checkbox" data-f="returnPumpUnit" value="B">Bơm B</label>
+        </div>
+        <div style="margin-top:8px">
+          <label class="field">Bơm axit HCl đang chạy</label>
+          <div class="checks">
+            <label class="choice"><input type="checkbox" data-f="hclPump" value="A">Bơm A</label>
+            <label class="choice"><input type="checkbox" data-f="hclPump" value="B">Bơm B</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="grid-column:1/-1"><div class="grid2"><input inputmode="text" data-f="tankA" placeholder="Mức nước bể A (mm)"><input inputmode="text" data-f="tankB" placeholder="Mức nước bể B (mm)"></div></div>
+  </div>
+</div>`;
+}
+
+
+$("#receiveMount").innerHTML = phaseHTML("Tình trạng thiết bị đầu ca");
+$("#handoverMount").innerHTML = phaseHTML("Tình trạng thiết bị giao ca");
+
+const receivePhase = $("#receiveMount .phase");
+const handoverPhase = $("#handoverMount .phase");
+
+function normalizeDotDecimal(v){
+  let s = String(v ?? "").trim().replace(/,/g,".").replace(/[^0-9.\-]/g,"");
+  const first = s.indexOf(".");
+  if(first !== -1) s = s.slice(0,first+1) + s.slice(first+1).replace(/\./g,"");
+  return s;
+}
+function vals(box,f){return $$(`[data-f="${f}"]`,box).map(e=>normalizeDotDecimal(e.value))}
+function val(box,f){const e=$(`[data-f="${f}"]`,box);return e ? e.value.trim().replace(/,/g,".") : ""}
+function checked(box,f){return $$(`input[data-f="${f}"]:checked`,box).map(e=>e.value)}
+
+function updateCheckboxVisuals(box){
+  $$('input[type="checkbox"]', box).forEach(cb => {
+    const parent = cb.closest('.choice, .choice-cwp');
+    if(parent) parent.classList.toggle('is-checked', cb.checked);
+  });
+}
+
+function updatePanelVisibility(p){
+  [
+    ['[data-f="screen"]', '[data-screen-units]', 'run'],
+    ['[data-f="washState"]', '[data-wash-details]', 'run'],
+    ['[data-f="chlorineState"]', '[data-chlorine-active]', 'run'],
+    ['[data-f="neutral"]', '[data-neutral-fan]', 'run'],
+    ['[data-f="returnPump"]', '[data-return-pumps]', 'run']
+  ].forEach(([sel, target, activeVal]) => {
+    const s = $(sel, p);
+    const t = $(target, p);
+    if(s && t) t.classList.toggle("hidden", s.value !== activeVal);
+  });
+
+  const cwpChecked = checked(p, "cwp");
+  const ampPanel = $('[data-cwp-amps]', p);
+  if(ampPanel){
+    ampPanel.classList.toggle("hidden", cwpChecked.length === 0);
+    U.forEach(u => {
+      const wrap = $(`[data-amp-wrap="${u}"]`, ampPanel);
+      if(wrap) wrap.classList.toggle("hidden", !cwpChecked.includes(u));
+    });
+  }
+}
+
+
+function syncReceiveToHandover(){
+  const srcEls = $$("input, select", receivePhase);
+  const dstEls = $$("input, select", handoverPhase);
+
+  srcEls.forEach((s, i) => {
+    const d = dstEls[i];
+    if(!d) return;
+    const f = d.dataset.f;
+    if(["cwpAmp", "level", "dis", "hp", "temp", "ppm", "tankA", "tankB", "naoh", "washPressure"].includes(f)){
+      return;
+    }
+    if(s.type === "checkbox") d.checked = s.checked;
+    else d.value = s.value;
+  });
+
+  updateCheckboxVisuals(handoverPhase);
+  updatePanelVisibility(handoverPhase);
+}
+
+function setupDynamicPhaseEvents(box, isReceive=false){
+  ["screen","washState","chlorineState","neutral","returnPump"].forEach(f=>{
+    const el=$(`[data-f="${f}"]`,box);
+    el.addEventListener("change",()=>{
+      updatePanelVisibility(box);
+      if(isReceive) syncReceiveToHandover();
+    });
+  });
+
+  const boosterItems=$$('input[data-f="booster"]',box);
+  boosterItems.forEach(el=>el.addEventListener("change",()=>{
+    if(el.value==="Không hoạt động" && el.checked){
+      boosterItems.forEach(x=>{if(x!==el)x.checked=false});
+    }else if(el.checked){
+      const none=boosterItems.find(x=>x.value==="Không hoạt động");
+      if(none) none.checked=false;
+    }
+    updateCheckboxVisuals(box);
+    if(isReceive) syncReceiveToHandover();
+  }));
+
+  $$('input[type="checkbox"]', box).forEach(cb => {
+    cb.addEventListener("change", () => {
+      updateCheckboxVisuals(box);
+      if(cb.dataset.f === "cwp") updatePanelVisibility(box);
+      if(isReceive) syncReceiveToHandover();
+    });
+  });
+
+  $$('select', box).forEach(sel => {
+    sel.addEventListener("change", () => {
+      if(isReceive) syncReceiveToHandover();
+    });
+  });
+
+  $$('input:not([type="checkbox"])', box).forEach(el => {
+    el.addEventListener("change", () => {
+      if(el.hasAttribute("data-decimal")){
+        el.value = normalizeDotDecimal(el.value);
+      }
+    });
+  });
+}
+
+setupDynamicPhaseEvents(receivePhase, true);
+setupDynamicPhaseEvents(handoverPhase, false);
+
+$$("textarea[data-bullet]").forEach(tx => {
+  tx.addEventListener("focus", () => {
+    if(!tx.value.trim()){
+      tx.value = "- ";
+    }
+  });
+
+  tx.addEventListener("keydown", (e) => {
+    if(e.key === "Enter"){
+      e.preventDefault();
+      const pos = tx.selectionStart;
+      const before = tx.value.substring(0, pos);
+      const after = tx.value.substring(tx.selectionEnd);
+      tx.value = before + "\n- " + after;
+      tx.selectionStart = tx.selectionEnd = pos + 3;
+    }
+  });
+});
+
+function todayISO(){
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function detectCurrentShift(){
+  const now = new Date();
+  const h = now.getHours();
+  let idx = 0;
+  let ref = now;
+  if(h >= 7 && h < 15){
+    idx = 0;
+  } else if(h >= 15 && h < 23){
+    idx = 1;
+  } else {
+    idx = 2;
+    if(h < 7) ref = new Date(now.getTime() - 86400000);
+  }
+  const iso = `${ref.getFullYear()}-${String(ref.getMonth()+1).padStart(2,"0")}-${String(ref.getDate()).padStart(2,"0")}`;
+  return { date: iso, shift: SHIFT_ORDER[idx] };
+}
+function getShiftTimeRange(){
+  return ($("#shift").value.split("|")[1] || "");
+}
+function getShiftIndex(){
+  const idx = SHIFT_ORDER.indexOf($("#shift").value);
+  return idx < 0 ? 0 : idx;
+}
+function syncRoster(force=false){
+  const currentKip = $("#kip").value;
+  const people = (roster[currentKip] || []).join(", ");
+  if(force || !$("#staff").value.trim()) $("#staff").value = people;
+  if(force || !$("#handoverPeople").value.trim()) $("#handoverPeople").value = people;
+}
+
+$("#kip").addEventListener("change", () => syncRoster(true));
+
+/* ====== SẮP XẾP THỨ TỰ GIỜ HHhMM ====== */
+function lineSortMinutes(line){
+  const m = String(line || "").replace(/^[-•*\s]+/, "").trim().match(/^(\d{1,2})[hH:](\d{2})\b/);
+  if(!m) return 99999;
+  let hh = Number(m[1]);
+  const mm = Number(m[2]);
+  if(getShiftIndex() === 2 && hh < 12) hh += 24;
+  return hh * 60 + mm;
+}
+
+function sortLinesChronological(lines){
+  return (lines || [])
+    .map((text, idx) => ({ text, idx, min: lineSortMinutes(text) }))
+    .sort((a, b) => (a.min - b.min) || (a.idx - b.idx))
+    .map(x => x.text);
+}
+
+const NO_OPS_TEXT = "Không có thao tác.";
+const NO_JOB_TEXT = "Không có công tác.";
+const NO_INSHIFT_DEFECT_TEXT = "Không có khiếm khuyết trong ca.";
+
+function cleanUserLines(rawText, excludeSet){
+  return String(rawText || "")
+    .split(/\n+/)
+    .map(x => x.replace(/^[-•*\s]+/, "").trim())
+    .filter(x => x && !excludeSet.has(x.toLowerCase()));
+}
+
+function formatOpsLines(rawText, compact=false){
+  const excl = new Set([NO_OPS_TEXT.toLowerCase()]);
+  const lines = sortLinesChronological(cleanUserLines(rawText, excl));
+  const sep = compact ? "\n" : "\n\n";
+  if(!lines.length) return "- " + NO_OPS_TEXT;
+  return lines.map(x => {
+    const cap = /^\d{1,2}h\d{2}/.test(x) ? x : (x.charAt(0).toUpperCase() + x.slice(1));
+    return "- " + cap;
+  }).join(sep);
+}
+
+function formatJobLines(rawText, compact=false){
+  const excl = new Set([NO_JOB_TEXT.toLowerCase()]);
+  const lines = sortLinesChronological(cleanUserLines(rawText, excl));
+  const sep = compact ? "\n" : "\n\n";
+  if(!lines.length) return "- " + NO_JOB_TEXT;
+  return lines.map(x => {
+    const cap = /^\d{1,2}h\d{2}/.test(x) ? x : (x.charAt(0).toUpperCase() + x.slice(1));
+    return "- " + cap;
+  }).join(sep);
+}
+
+function formatInShiftDefectLines(rawText, compact=false){
+  const excl = new Set([NO_INSHIFT_DEFECT_TEXT.toLowerCase(), "không có."]);
+  const lines = sortLinesChronological(cleanUserLines(rawText, excl));
+  const sep = compact ? "\n" : "\n\n";
+  if(!lines.length) return "- " + NO_INSHIFT_DEFECT_TEXT;
+  return lines.map(x => {
+    const cap = /^\d{1,2}h\d{2}/.test(x) ? x : (x.charAt(0).toUpperCase() + x.slice(1));
+    return "- " + cap;
+  }).join(sep);
+}
+
+function formatPrevCombined(opsArr, jobsArr, defsArr, compact=false){
+  const opsRaw = (Array.isArray(opsArr) ? opsArr : []).join("\n");
+  const jobsRaw = (Array.isArray(jobsArr) ? jobsArr : []).join("\n");
+  const defsRaw = (Array.isArray(defsArr) ? defsArr : []).join("\n");
+  const sep = compact ? "\n" : "\n\n";
+  return `3.1. Thao tác ca trước:${sep}${formatOpsLines(opsRaw, compact)}${sep}3.2. Công tác ca trước:${sep}${formatJobLines(jobsRaw, compact)}${sep}3.3. Khiếm khuyết ca trước:${sep}${formatInShiftDefectLines(defsRaw, compact)}`;
+}
+
+function formatDuringCombined(opsText, jobText, defectText, compact=false){
+  const sep = compact ? "\n" : "\n\n";
+  return `1. Thao tác:${sep}${formatOpsLines(opsText, compact)}${sep}2. Công tác:${sep}${formatJobLines(jobText, compact)}${sep}3. Khiếm khuyết trong ca:${sep}${formatInShiftDefectLines(defectText, compact)}`;
+}
+
+
+function vnDate(s){
+  const a=String(s||"").split("-");
+  return a.length===3 ? `${a[2]}/${a[1]}/${a[0]}` : s;
+}
+
+function formatBulletBox(rawText, emptyLine = "- Không có.", compact = false){
+  const lines = String(rawText || "")
+    .split(/\n+/)
+    .map(x => x.replace(/^[-•*\s]+/, "").trim())
+    .filter(x => x && x.toLowerCase() !== "không có." && x.toLowerCase() !== "không có");
+  const sep = compact ? "\n" : "\n\n";
+  if(!lines.length) return emptyLine;
+  return lines.map(x => {
+    const cap = /^\d{1,2}h\d{2}/.test(x) ? x : (x.charAt(0).toUpperCase() + x.slice(1));
+    return "- " + cap;
+  }).join(sep);
+}
+
+function formatDefectsFromBoxes(mode="sec4", compact=false){
+  const headers = mode === "secIV"
+    ? ["1- Hệ thống bơm tuần hoàn:", "2- Hệ thống Clo:", "3- Hệ thống nước hồi bãi xỉ:"]
+    : ["4.1- Hệ thống bơm tuần hoàn:", "4.2- Hệ thống Clo:", "4.3- Hệ thống nước hồi:"];
+  const texts = [
+    $("#defectCwpText").value,
+    $("#defectCloText").value,
+    $("#defectReturnText").value
+  ];
+  const groups = headers.map((h, i) => h + "\n" + formatBulletBox(texts[i], "- Không có.", compact));
+  return groups.join(compact ? "\n" : "\n\n");
+}
+
+function chlorineDetail(p){
+  const meter=checked(p,"meter");
+  const channel=checked(p,"channel");
+  const supply=val(p,"chlorineSupply");
+  const parts=[];
+  if(supply) parts.push(`đang chạy clo nhánh cấp ${supply}`);
+  if(meter.length) parts.push(`qua bộ định lượng ${meter.join(", ")}`);
+  if(channel.length) parts.push(`xả châm liên tục xuống kênh ${channel.join(", ")}`);
+  return parts.join(" ");
+}
+
+function boosterText(p){
+  const a=checked(p,"booster");
+  if(!a.length) return "";
+  if(a.includes("Không hoạt động")) return "Không hoạt động";
+  return `đang chạy bơm ${a.join(", ")}`;
+}
+
+function seaFilterText(p){
+  const f=checked(p,"seaFilter");
+  return f.length ? `Lọc ${f.join(", ")}` : "Đang dừng";
+}
+
+function washText(p){
+  const st=val(p,"washState");
+  if(st!=="run") return "Dừng / Không hoạt động";
+  const pumps=checked(p,"washPump");
+  const press=val(p,"washPressure");
+  let res="Đang hoạt động";
+  if(pumps.length) res+=` bơm ${pumps.join(", ")}`;
+  if(press) res+=`, áp suất: ${press} MPa`;
+  return res;
+}
+
+function neutralText(p){
+  const st=val(p,"neutral");
+  if(st!=="run") return "Dừng / Không hoạt động";
+  const fans=checked(p,"neutralFan");
+  return "Đang chạy" + (fans.length ? ` quạt ${fans.join(", ")}` : "");
+}
+
+function returnPumpText(p){
+  const st=val(p,"returnPump");
+  if(st!=="run") return "Ngừng";
+  const pumps=checked(p,"returnPumpUnit");
+  return "Đang chạy" + (pumps.length ? ` bơm ${pumps.join(", ")}` : "");
+}
+
+function hclPumpText(p){
+  const pumps=checked(p,"hclPump");
+  return pumps.length ? `Đang chạy bơm ${pumps.join(", ")}` : "Không hoạt động";
+}
+
+function cwpAmpLine(p){
+  const cwpChecked = checked(p, "cwp");
+  if(!cwpChecked.length) return "";
+  const parts = [];
+  cwpChecked.forEach(u => {
+    const inp = $(`input[data-f="cwpAmp"][data-unit="${u}"]`, p);
+    const v = inp ? normalizeDotDecimal(inp.value) : "";
+    if(v) parts.push(`CWP ${u}: ${v} A`);
+  });
+  return parts.length ? `- Dòng điện làm việc bơm tuần hoàn: ${parts.join(", ")}` : "";
+}
+
+function phaseText(p, isGroup=false){
+  const cwp=checked(p,"cwp");
+  const screenState=val(p,"screen");
+  const screenUnits=checked(p,"screenUnit");
+  const screen=screenState==="run"
+    ? `đang chạy lưới quay${screenUnits.length ? " "+screenUnits.join(", ") : ""}`
+    : "đang dừng";
+
+  const isChlorineRun = val(p,"chlorineState") === "run";
+  const isReturnRun = val(p,"returnPump") === "run";
+  const tankA=val(p,"tankA");
+  const tankB=val(p,"tankB");
+  const totalCyl = val(p,"totalCylinder");
+  const remainCyl = val(p,"remainingCylinder");
+
+  let cwpStr = cwp.length ? `chạy bơm tuần hoàn ${cwp.map(x=>"CWP "+x).join(", ")}` : "Đang dừng";
+  let cwpDis = vals(p,"dis").filter(Boolean).join("/") || "";
+  if(cwpDis && !cwpDis.toLowerCase().includes("mpa")) cwpDis += " MPa";
+
+  let tempVals = vals(p,"temp").filter(Boolean).join("/") || "";
+  if(tempVals && !tempVals.includes("°C")) tempVals += " °C";
+
+  let naohStr = val(p,"naoh");
+  if(naohStr && !naohStr.toLowerCase().includes("mm")) naohStr += " mm";
+
+  let tankStr = (tankA || tankB) ? `${tankA || "0"}/${tankB || "0"} mm` : "0/0 mm";
+
+  const lines = [`- Hệ thống bơm tuần hoàn: ${cwpStr}`];
+  const ampStr = cwpAmpLine(p);
+  if(ampStr) lines.push(ampStr);
+
+  lines.push(
+`- Mức nước đầu kênh 1A/1B/2A/2B: ${vals(p,"level").join("/")} m`,
+`- Tình trạng hoạt động của lưới quay: ${screen}`,
+`- Tình trạng hoạt động của bơm rửa lưới: ${washText(p)}`,
+`- Tình trạng hoạt động của máy cào rác: ${val(p,"rake")}`,
+`- Áp suất đầu đẩy bơm tuần hoàn 1A/1B/2A/2B: ${cwpDis}`,
+`- Áp suất hệ thống dầu thủy lực van CNRV 1A/1B/2A/2B: ${vals(p,"hp").join("/")} MPa`,
+`- Nhiệt độ dầu thủy lực van CNRV 1A/1B/2A/2B: ${tempVals}`,
+`- Mức dầu hệ thống thủy lực van CNRV 1A/1B/2A/2B: ${vals(p,"oil").join("/")} lít`,
+`- Bơm dầu thủy lực van CNRV 1A/1B/2A/2B: Bơm ${$$('[data-f="oilPump"]',p).map(x=>x.value).join("/")}`
+  );
+
+  if(isChlorineRun){
+    lines.push(`- Hệ thống nhà clo: ${chlorineDetail(p) || "Đang chạy"}`);
+    lines.push(`- Bơm tăng áp nước biển: ${boosterText(p)}`);
+    lines.push(`- Bộ lọc nước biển A/B: ${seaFilterText(p)}`);
+    lines.push(`- Nồng độ châm clo tại kênh 1A/1B/2A/2B: ${vals(p,"ppm").join("/")}`);
+  } else {
+    lines.push(`- Hệ thống nhà clo: Dừng`);
+  }
+
+  lines.push(
+`- Hệ thống trung hòa clo: ${neutralText(p)}`,
+`- Khối lượng NaOH trong bể chứa: ${naohStr}`,
+`- Hệ thống bơm nước hồi: ${returnPumpText(p)}`
+  );
+
+  if(isReturnRun){
+    lines.push(`- Bơm axit HCl: ${hclPumpText(p)}`);
+  }
+
+  lines.push(`- Mức bể nước thu hồi A/B: ${tankStr}`);
+
+  if(totalCyl || remainCyl){
+    lines.push(`- Tổng số bình Clo: ${totalCyl || "0"}`);
+    lines.push(`- Tổng số bình Clo khả dụng: ${remainCyl || "0"}`);
+  }
+
+  return lines.join(isGroup ? "\n" : "\n\n");
+}
+
+
+function buildMailReport(){
+  const [shiftName]= $("#shift").value.split("|");
+  const prev = formatDuringCombined($("#prevOpsText").value, $("#prevJobText").value, $("#prevDefectText").value, false)
+    .replace("1. Thao tác:", "3.1. Thao tác ca trước:")
+    .replace("2. Công tác:", "3.2. Công tác ca trước:")
+    .replace("3. Khiếm khuyết trong ca:", "3.3. Khiếm khuyết ca trước:");
+  const issuesSec4 = formatDefectsFromBoxes("sec4", false);
+  const issuesSecIV = formatDefectsFromBoxes("secIV", false);
+  const during = formatDuringCombined($("#duringOpsText").value, $("#duringJobText").value, $("#duringDefectText").value, false);
+  const staff = $("#staff").value.trim();
+
+  return `Kính gửi: Lãnh đạo PXVH – NMNĐ Quảng Trạch.
+
+           Cc: CBNV PXVH – NMNĐ Quảng Trạch.
+
+HV Trạm tuần hoàn, clo - Trạm nước lắng, hồi (Kíp ${$("#kip").value}) báo cáo tình hình trực ca ${shiftName} thử nghiệm ngày: ${vnDate($("#workDate").value)} (từ ${getShiftTimeRange()}) như sau:
+
+I. Nhận ca:
+
+1. Nhân sự: ${staff}
+
+2. Tình trạng thiết bị đầu ca:
+
+${phaseText(receivePhase, false)}
+
+3. Thao tác / Công tác ca trước:
+
+${prev}
+
+4. Tồn tại:
+
+${issuesSec4}
+
+II. Trong ca:
+
+${during}
+
+III. Giao ca:
+
+${phaseText(handoverPhase, false)}
+
+IV. Bất thường, khiếm khuyết, lưu ý:
+
+${issuesSecIV}
+
+Giao ca: ${$("#handoverPeople").value.trim()}
+
+Nhận ca: ${$("#receivePeople").value.trim()}
+
+Kính báo cáo.
+
+Trân trọng./.`;
+}
+
+function buildGroupReport(){
+  const [shiftName, shiftHour]= $("#shift").value.split("|");
+  const prev = formatDuringCombined($("#prevOpsText").value, $("#prevJobText").value, $("#prevDefectText").value, true)
+    .replace("1. Thao tác:", "3.1. Thao tác ca trước:")
+    .replace("2. Công tác:", "3.2. Công tác ca trước:")
+    .replace("3. Khiếm khuyết trong ca:", "3.3. Khiếm khuyết ca trước:");
+  const issuesSec4 = formatDefectsFromBoxes("sec4", true);
+  const staff = $("#staff").value.trim();
+
+  return `Báo cáo TC, TKLM, MT: Tình hình thiết bị vận hành HV Trạm tuần hoàn, clo - Trạm nước lắng , hồi (Kíp ${$("#kip").value}) đầu ca ${shiftName} ngày ${vnDate($("#workDate").value)} (từ ${shiftHour}) như sau:
+I. Nhận ca:
+1. Nhân sự: ${staff}
+2. Tình trạng thiết bị đầu ca:
+${phaseText(receivePhase, true)}
+3. Thao tác / Công tác ca trước:
+${prev}
+4. Tình trạng bất thường tồn đọng của thiết bị:
+${issuesSec4}`;
+}
+
+function buildDuringReport(){
+  const [shiftName, shiftHour]= $("#shift").value.split("|");
+  const ops = formatOpsLines($("#duringOpsText").value, true);
+  const jobs = formatJobLines($("#duringJobText").value, true);
+  const defs = formatInShiftDefectLines($("#duringDefectText").value, true);
+  return `Báo cáo TC, TKLM, MT: Thao tác / Công tác trong ca (Kíp ${$("#kip").value}) ca ${shiftName} ngày ${vnDate($("#workDate").value)} (từ ${shiftHour}):
+1- Thao tác:
+${ops}
+2- Công tác:
+${jobs}
+3- Khiếm khuyết trong ca:
+${defs}`;
+}
+
+async function copyText(text, msg){
+  let ok = false;
+  try{
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    }
+  }catch(e){}
+
+  if(!ok){
+    const rt = $("#reportText");
+    rt.value = text;
+    rt.removeAttribute("readonly");
+    rt.focus();
+    rt.select();
+    rt.setSelectionRange(0, 999999);
+    try {
+      ok = document.execCommand("copy");
+    } catch(e){}
+    rt.setAttribute("readonly", true);
+  }
+  $("#status").textContent = ok ? msg : "Đã chọn toàn bộ nội dung — hãy bấm Copy.";
+}
+
+$("#copyGroupReport").addEventListener("click", async () => {
+  const content = buildGroupReport();
+  $("#reportTitle").textContent = "BC đầu ca";
+  $("#reportText").value = content;
+  await copyText(content, "Đã sao chép BC đầu ca.");
+});
+
+$("#copyDuringReport").addEventListener("click", async () => {
+  const content = buildDuringReport();
+  $("#reportTitle").textContent = "BC cuối ca";
+  $("#reportText").value = content;
+  await copyText(content, "Đã sao chép BC cuối ca.");
+});
+
+$("#copyMailReport").addEventListener("click", async () => {
+  const content = buildMailReport();
+  $("#reportTitle").textContent = "BC Mail";
+  $("#reportText").value = content;
+  await copyText(content, "Đã sao chép BC Mail.");
+});
+
+function resetAll(askConfirm = true){
+  if(askConfirm && !confirm("Bắt đầu ca mới? (Các khiếm khuyết tồn tại vẫn được giữ nguyên)")) return;
+
+  $$(".phase input[type='checkbox']").forEach(cb => cb.checked = false);
+  $$(".phase input:not([type='checkbox'])").forEach(inp => inp.value = "");
+  $$(".phase select").forEach(sel => {
+    const i = [...sel.options].findIndex(o => o.defaultSelected);
+    sel.selectedIndex = i < 0 ? 0 : i;
+  });
+
+  const cur = detectCurrentShift();
+  $("#workDate").value = cur.date;
+  $("#shift").value = cur.shift;
+  syncRoster(true);
+  $("#receivePeople").value = "";
+
+  $("#prevOpsText").value = "";
+  $("#prevJobText").value = "";
+  $("#prevDefectText").value = "";
+
+  // Lưu ý: KHÔNG xóa 3 ô Khiếm khuyết tồn tại (#defectCwpText, #defectCloText, #defectReturnText)
+
+  $("#duringOpsText").value = "";
+  $("#duringJobText").value = "";
+  $("#duringDefectText").value = "";
+
+  $("#status").textContent = "";
+  $("#reportTitle").textContent = "BC Mail";
+  $("#reportText").value = buildMailReport();
+
+  [receivePhase, handoverPhase].forEach(p => {
+    updateCheckboxVisuals(p);
+    updatePanelVisibility(p);
+  });
+}
+
+function saveDefects(){
+  try{
+    localStorage.setItem(DEFECTS_KEY, JSON.stringify({
+      cwp: $("#defectCwpText").value,
+      clo: $("#defectCloText").value,
+      ret: $("#defectReturnText").value
+    }));
+  }catch(e){}
+}
+
+function loadDefects(){
+  try{
+    const raw = localStorage.getItem(DEFECTS_KEY);
+    if(!raw) return;
+    const d = JSON.parse(raw);
+    if(typeof d.cwp === "string") $("#defectCwpText").value = d.cwp;
+    if(typeof d.clo === "string") $("#defectCloText").value = d.clo;
+    if(typeof d.ret === "string") $("#defectReturnText").value = d.ret;
+  }catch(e){}
+}
+
+["#defectCwpText", "#defectCloText", "#defectReturnText"].forEach(sel => {
+  $(sel).addEventListener("input", saveDefects);
+  $(sel).addEventListener("change", saveDefects);
+});
+
+$("#btnReset").addEventListener("click", () => resetAll(true));
+$("#btnNewShiftTop").addEventListener("click", () => resetAll(true));
+
+function switchTab(targetTab){
+  $$(".tab").forEach(x => x.classList.toggle("active", x.dataset.tab === targetTab));
+  $$("[data-page]").forEach(p => p.classList.toggle("hidden", p.dataset.page !== targetTab));
+  if(targetTab === "report"){
+    $("#reportTitle").textContent = "BC Mail";
+    $("#reportText").value = buildMailReport();
+  }
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+$$(".tab").forEach(btn => btn.addEventListener("click", () => {
+  switchTab(btn.dataset.tab);
+}));
+
+try{
+  ["qt_shift_pin", "qt_shift_lists", "qt_shift_report_v20"].forEach(k => localStorage.removeItem(k));
+}catch(e){}
+
+loadDefects();
+resetAll(false);
+})();
+</script>
+</body>
+</html>
