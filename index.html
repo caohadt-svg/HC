@@ -217,7 +217,6 @@ textarea.tall{min-height:165px}
 .btn.info{background:#0284c7;border-color:#0284c7;color:white}
 .btn.danger{color:var(--danger);border-color:#fecaca;background:#fef2f2}
 .status{font-size:13px;margin-top:8px;color:var(--ok);font-weight:700}
-.status.err{color:var(--danger)}
 .status:empty{margin:0}
 .report-status{text-align:center;margin:10px 0 0}
 .hidden{display:none!important}
@@ -320,7 +319,7 @@ textarea.tall{min-height:165px}
     </div>
   </section>
 
-  <!-- TAB 4: TRONG CA (TỰ COPY PASTE + ĐỒNG HỒ 24H + TỰ ĐỘNG ĐẨY SHEET) -->
+  <!-- TAB 4: TRONG CA -->
   <section data-page="during" class="hidden">
     <div class="card">
       <h2 class="card-title">Nội dung trong ca</h2>
@@ -922,20 +921,6 @@ function collectSheetItems(){
 
 let autoPushBusy = false;
 let lastPushedSig = "";
-const firedCheckpoints = new Set();
-
-function getShiftEndDate(){
-  const iso = $("#workDate").value || todayISO();
-  const parts = String(iso).split("-").map(Number);
-  if(parts.length !== 3) return null;
-  const [y, m, d] = parts;
-  const idx = getShiftIndex();
-  // Ca Sáng: kết thúc 15:00 | Ca Chiều: kết thúc 23:00 | Ca Khuya: kết thúc 07:00 ngày hôm sau
-  if(idx === 0) return new Date(y, m - 1, d, 15, 0, 0, 0);
-  if(idx === 1) return new Date(y, m - 1, d, 23, 0, 0, 0);
-  return new Date(y, m - 1, d + 1, 7, 0, 0, 0);
-}
-
 async function autoPushToSheet(){
   if(autoPushBusy) return;
   const items = collectSheetItems();
@@ -966,39 +951,6 @@ async function autoPushToSheet(){
   autoPushBusy = false;
 }
 
-function checkAutoPushSchedule(){
-  const endDt = getShiftEndDate();
-  if(!endDt) return;
-  const nowMs = Date.now();
-  const endMs = endDt.getTime();
-  // Bỏ qua nếu đã qua cuối ca quá 2 tiếng hoặc chưa vào ca
-  if(nowMs > endMs + 2 * 3600000 || nowMs < endMs - 8 * 3600000) return;
-
-  const shiftKey = `${$("#workDate").value}|${getShiftIndex()}`;
-  const checkpoints = [
-    { id: "4h", at: endMs - 4 * 3600000 },
-    { id: "2h", at: endMs - 2 * 3600000 },
-    { id: "0h", at: endMs }
-  ];
-
-  let shouldPush = false;
-  checkpoints.forEach(cp => {
-    const k = `${shiftKey}|${cp.id}`;
-    if(nowMs >= cp.at && !firedCheckpoints.has(k)){
-      firedCheckpoints.add(k);
-      shouldPush = true;
-      saveDraft();
-    }
-  });
-
-  if(shouldPush) autoPushToSheet();
-}
-
-setInterval(checkAutoPushSchedule, 30000);
-document.addEventListener("visibilitychange", () => {
-  if(!document.hidden) checkAutoPushSchedule();
-});
-
 /* ====== SẮP XẾP THỨ TỰ GIỜ HHhMM ====== */
 function lineSortMinutes(line){
   const m = String(line || "").replace(/^[-•*\s]+/, "").trim().match(/^(\d{1,2})[hH:](\d{2})\b/);
@@ -1027,46 +979,15 @@ function cleanUserLines(rawText, excludeSet){
     .filter(x => x && !excludeSet.has(x.toLowerCase()));
 }
 
-function formatOpsLines(rawText, compact=false){
-  const excl = new Set([NO_OPS_TEXT.toLowerCase()]);
+function formatTimedLines(rawText, emptyText, extraExcl=[], compact=false){
+  const excl = new Set([emptyText.toLowerCase(), ...extraExcl]);
   const lines = sortLinesChronological(cleanUserLines(rawText, excl));
-  const sep = compact ? "\n" : "\n\n";
-  if(!lines.length) return "- " + NO_OPS_TEXT;
-  return lines.map(x => {
-    const cap = /^\d{1,2}h\d{2}/.test(x) ? x : (x.charAt(0).toUpperCase() + x.slice(1));
-    return "- " + cap;
-  }).join(sep);
+  if(!lines.length) return "- " + emptyText;
+  return lines.map(x => "- " + (/^\d{1,2}h\d{2}/.test(x) ? x : (x.charAt(0).toUpperCase() + x.slice(1)))).join(compact ? "\n" : "\n\n");
 }
-
-function formatJobLines(rawText, compact=false){
-  const excl = new Set([NO_JOB_TEXT.toLowerCase()]);
-  const lines = sortLinesChronological(cleanUserLines(rawText, excl));
-  const sep = compact ? "\n" : "\n\n";
-  if(!lines.length) return "- " + NO_JOB_TEXT;
-  return lines.map(x => {
-    const cap = /^\d{1,2}h\d{2}/.test(x) ? x : (x.charAt(0).toUpperCase() + x.slice(1));
-    return "- " + cap;
-  }).join(sep);
-}
-
-function formatInShiftDefectLines(rawText, compact=false){
-  const excl = new Set([NO_INSHIFT_DEFECT_TEXT.toLowerCase(), "không có."]);
-  const lines = sortLinesChronological(cleanUserLines(rawText, excl));
-  const sep = compact ? "\n" : "\n\n";
-  if(!lines.length) return "- " + NO_INSHIFT_DEFECT_TEXT;
-  return lines.map(x => {
-    const cap = /^\d{1,2}h\d{2}/.test(x) ? x : (x.charAt(0).toUpperCase() + x.slice(1));
-    return "- " + cap;
-  }).join(sep);
-}
-
-function formatPrevCombined(opsArr, jobsArr, defsArr, compact=false){
-  const opsRaw = (Array.isArray(opsArr) ? opsArr : []).join("\n");
-  const jobsRaw = (Array.isArray(jobsArr) ? jobsArr : []).join("\n");
-  const defsRaw = (Array.isArray(defsArr) ? defsArr : []).join("\n");
-  const sep = compact ? "\n" : "\n\n";
-  return `3.1. Thao tác ca trước:${sep}${formatOpsLines(opsRaw, compact)}${sep}3.2. Công tác ca trước:${sep}${formatJobLines(jobsRaw, compact)}${sep}3.3. Khiếm khuyết ca trước:${sep}${formatInShiftDefectLines(defsRaw, compact)}`;
-}
+const formatOpsLines = (t, c=false) => formatTimedLines(t, NO_OPS_TEXT, [], c);
+const formatJobLines = (t, c=false) => formatTimedLines(t, NO_JOB_TEXT, [], c);
+const formatInShiftDefectLines = (t, c=false) => formatTimedLines(t, NO_INSHIFT_DEFECT_TEXT, ["không có."], c);
 
 function formatDuringCombined(opsText, jobText, defectText, compact=false){
   const sep = compact ? "\n" : "\n\n";
@@ -1375,6 +1296,7 @@ $("#copyMailReport").addEventListener("click", async () => {
   $("#reportTitle").textContent = "BC Mail";
   $("#reportText").value = content;
   await copyText(content, "Đã sao chép BC Mail.");
+  autoPushToSheet();
 });
 
 function resetAll(askConfirm = true){
@@ -1405,7 +1327,6 @@ function resetAll(askConfirm = true){
 
   $("#status").textContent = "";
   lastPushedSig = "";
-  firedCheckpoints.clear();
   try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
   setNowToTimePicker();
   $("#reportTitle").textContent = "BC Mail";
@@ -1458,7 +1379,6 @@ function saveDraft(){
       receive: readPhaseData(receivePhase),
       handover: readPhaseData(handoverPhase),
       lastPushedSig,
-      firedCheckpoints: [...firedCheckpoints],
       activeTab: activeBtn ? activeBtn.dataset.tab : "general"
     };
     localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
@@ -1486,10 +1406,6 @@ function loadDraft(){
     applyPhaseData(handoverPhase, d.handover);
 
     if(typeof d.lastPushedSig === "string") lastPushedSig = d.lastPushedSig;
-    firedCheckpoints.clear();
-    if(Array.isArray(d.firedCheckpoints)){
-      d.firedCheckpoints.forEach(k => firedCheckpoints.add(k));
-    }
 
     setNowToTimePicker();
     $("#reportTitle").textContent = "BC Mail";
@@ -1575,10 +1491,6 @@ function switchTab(targetTab){
 $$(".tab").forEach(btn => btn.addEventListener("click", () => {
   switchTab(btn.dataset.tab);
 }));
-
-try{
-  ["qt_shift_pin", "qt_shift_lists", "qt_shift_report_v20"].forEach(k => localStorage.removeItem(k));
-}catch(e){}
 
 updateStickyTop();
 loadDefects();
