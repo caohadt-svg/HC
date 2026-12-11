@@ -409,6 +409,7 @@ const roster = {
 };
 const U = ["1A","1B","2A","2B"];
 const DEFECTS_KEY = "qt_standalone_defects_v1";
+const DRAFT_KEY = "qt_standalone_draft_v1";
 const SHIFT_ORDER = ["Sáng|07h00-15h00","Chiều|15h00-23h00","Khuya|23h00-07h00"];
 
 const $ = (s, el=app) => el.querySelector(s);
@@ -634,6 +635,7 @@ function syncReceiveToHandover(){
 
   updateCheckboxVisuals(handoverPhase);
   updatePanelVisibility(handoverPhase);
+  saveDraft();
 }
 
 function setupDynamicPhaseEvents(box, isReceive=false){
@@ -698,6 +700,8 @@ $$("textarea[data-bullet]").forEach(tx => {
       const after = tx.value.substring(tx.selectionEnd);
       tx.value = before + "\n- " + after;
       tx.selectionStart = tx.selectionEnd = pos + 3;
+      if(tx.id.startsWith("defect")) saveDefects();
+      else saveDraft();
     }
   });
 });
@@ -845,6 +849,7 @@ function insertTimeAtCursor(){
   const newPos = start + insertText.length;
   tx.focus();
   tx.selectionStart = tx.selectionEnd = newPos;
+  saveDraft();
 }
 
 $("#btnInsertTime").addEventListener("click", insertTimeAtCursor);
@@ -956,7 +961,7 @@ async function autoPushToSheet(){
       body: JSON.stringify({ action: "apiSyncSimple", payload })
     });
     const j = await res.json();
-    if(j && j.ok) lastPushedSig = sig;
+    if(j && j.ok){ lastPushedSig = sig; saveDraft(); }
   }catch(e){}
   autoPushBusy = false;
 }
@@ -982,6 +987,7 @@ function checkAutoPushSchedule(){
     if(nowMs >= cp.at && !firedCheckpoints.has(k)){
       firedCheckpoints.add(k);
       shouldPush = true;
+      saveDraft();
     }
   });
 
@@ -1400,6 +1406,7 @@ function resetAll(askConfirm = true){
   $("#status").textContent = "";
   lastPushedSig = "";
   firedCheckpoints.clear();
+  try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
   setNowToTimePicker();
   $("#reportTitle").textContent = "BC Mail";
   $("#reportText").value = buildMailReport();
@@ -1409,6 +1416,111 @@ function resetAll(askConfirm = true){
     updatePanelVisibility(p);
   });
 }
+
+let isRestoring = false;
+
+function readPhaseData(box){
+  return $$("input, select", box).map(el => (
+    el.type === "checkbox" ? { c: el.checked } : { v: el.value }
+  ));
+}
+
+function applyPhaseData(box, arr){
+  if(!Array.isArray(arr)) return;
+  const els = $$("input, select", box);
+  els.forEach((el, i) => {
+    const item = arr[i];
+    if(!item) return;
+    if(el.type === "checkbox") el.checked = !!item.c;
+    else if(typeof item.v === "string") el.value = item.v;
+  });
+  updateCheckboxVisuals(box);
+  updatePanelVisibility(box);
+}
+
+function saveDraft(){
+  if(isRestoring) return;
+  try{
+    const activeBtn = $(".tab.active");
+    const data = {
+      workDate: $("#workDate").value,
+      kip: $("#kip").value,
+      shift: $("#shift").value,
+      staff: $("#staff").value,
+      handoverPeople: $("#handoverPeople").value,
+      receivePeople: $("#receivePeople").value,
+      prevOpsText: $("#prevOpsText").value,
+      prevJobText: $("#prevJobText").value,
+      prevDefectText: $("#prevDefectText").value,
+      duringOpsText: $("#duringOpsText").value,
+      duringJobText: $("#duringJobText").value,
+      duringDefectText: $("#duringDefectText").value,
+      receive: readPhaseData(receivePhase),
+      handover: readPhaseData(handoverPhase),
+      lastPushedSig,
+      firedCheckpoints: [...firedCheckpoints],
+      activeTab: activeBtn ? activeBtn.dataset.tab : "general"
+    };
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+  }catch(e){}
+}
+
+function loadDraft(){
+  try{
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if(!raw) return false;
+    const d = JSON.parse(raw);
+    if(!d || typeof d !== "object") return false;
+    isRestoring = true;
+
+    const textIds = [
+      "workDate", "kip", "shift", "staff", "handoverPeople", "receivePeople",
+      "prevOpsText", "prevJobText", "prevDefectText",
+      "duringOpsText", "duringJobText", "duringDefectText"
+    ];
+    textIds.forEach(id => {
+      if(typeof d[id] === "string") $("#" + id).value = d[id];
+    });
+
+    applyPhaseData(receivePhase, d.receive);
+    applyPhaseData(handoverPhase, d.handover);
+
+    if(typeof d.lastPushedSig === "string") lastPushedSig = d.lastPushedSig;
+    firedCheckpoints.clear();
+    if(Array.isArray(d.firedCheckpoints)){
+      d.firedCheckpoints.forEach(k => firedCheckpoints.add(k));
+    }
+
+    setNowToTimePicker();
+    $("#reportTitle").textContent = "BC Mail";
+    $("#reportText").value = buildMailReport();
+
+    if(d.activeTab && d.activeTab !== "general"){
+      $$(".tab").forEach(x => x.classList.toggle("active", x.dataset.tab === d.activeTab));
+      $$("[data-page]").forEach(p => p.classList.toggle("hidden", p.dataset.page !== d.activeTab));
+    }
+    isRestoring = false;
+    return true;
+  }catch(e){
+    isRestoring = false;
+    return false;
+  }
+}
+
+app.addEventListener("input", (e) => {
+  const t = e.target;
+  if(!t || t.id === "reportText" || t.id === "pickTime") return;
+  if(t.id && t.id.startsWith("defect")) return;
+  saveDraft();
+});
+app.addEventListener("change", (e) => {
+  const t = e.target;
+  if(!t || t.id === "reportText" || t.id === "pickTime") return;
+  if(t.id && t.id.startsWith("defect")) return;
+  saveDraft();
+});
+window.addEventListener("pagehide", saveDraft);
+window.addEventListener("beforeunload", saveDraft);
 
 function saveDefects(){
   try{
@@ -1456,6 +1568,7 @@ function switchTab(targetTab){
     $("#reportText").value = buildMailReport();
   }
   updateStickyTop();
+  saveDraft();
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
@@ -1469,7 +1582,9 @@ try{
 
 updateStickyTop();
 loadDefects();
-resetAll(false);
+if(!loadDraft()){
+  resetAll(false);
+}
 })();
 </script>
 </body>
